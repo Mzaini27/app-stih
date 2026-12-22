@@ -334,6 +334,50 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
       </section>
+      <section class="bg-surface-subtle py-10 md:py-14">
+        <div class="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
+          <section aria-labelledby="database-programs-heading">
+            <h2 id="database-programs-heading" class="mb-5 font-headline text-headline-md text-navy-blue">Program Studi</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              @forelse ($prodis as $prodi)
+                <article class="rounded border border-outline-variant bg-surface p-5">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <h3 class="font-semibold text-navy-blue">{{ $prodi->nama }}</h3>
+                    <span class="rounded-full bg-gold-container px-3 py-1 text-xs">{{ $prodi->akreditasi }}</span>
+                  </div>
+                  <p class="mt-2 text-sm text-on-surface-variant">{{ $prodi->jenjang }} · {{ $prodi->deskripsi }}</p>
+                  <p class="mt-3 text-sm"><strong>Visi:</strong> {{ $prodi->visi }}</p>
+                  <p class="mt-1 whitespace-pre-line text-sm"><strong>Misi:</strong> {{ $prodi->misi }}</p>
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Informasi program studi belum tersedia.</p>
+              @endforelse
+            </div>
+            {{ $prodis->links() }}
+          </section>
+          <section aria-labelledby="database-facilities-heading">
+            <h2 id="database-facilities-heading" class="mb-5 font-headline text-headline-md text-navy-blue">Fasilitas Kampus</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              @forelse ($fasilitas as $item)
+                <article class="overflow-hidden rounded border border-outline-variant bg-surface">
+                  @if ($item->gambar)
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->gambar) }}" alt="" class="h-40 w-full object-cover">
+                  @endif
+                  <div class="p-4">
+                    <span class="text-xs uppercase tracking-wide text-gold-text">{{ $item->kategori }}</span>
+                    <h3 class="mt-1 font-semibold text-navy-blue">{{ $item->nama }}</h3>
+                    <p class="mt-2 text-sm text-on-surface-variant">{{ $item->deskripsi }}</p>
+                    @if ($item->kapasitas)<p class="mt-2 text-xs text-on-surface-variant">Kapasitas: {{ $item->kapasitas }}</p>@endif
+                  </div>
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Informasi fasilitas belum tersedia.</p>
+              @endforelse
+            </div>
+            {{ $fasilitas->links() }}
+          </section>
+        </div>
+      </section>
     </main>
 
     <!-- Footer (Identical Shell) -->

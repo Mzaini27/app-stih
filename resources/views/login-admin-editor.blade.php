@@ -149,10 +149,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <!-- Login Form -->
-        <form id="login-form" class="flex flex-col gap-4" onsubmit="event.preventDefault();">
+        <form id="login-form" method="post" action="{{ route('login.store') }}" class="flex flex-col gap-4">
+          @csrf
+          @if ($errors->any())
+            <div role="alert" class="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{{ $errors->first() }}</div>
+          @endif
           <div class="flex flex-col gap-1.5">
             <label for="email-input" class="font-body text-label-sm text-navy-blue" data-design-text-token="label-sm">Email Institusi atau NIP</label>
-            <input id="email-input" type="email" required placeholder="admin@stih-nusantara.ac.id" class="w-full px-3.5 py-2.5 rounded border border-outline-variant bg-surface-subtle text-on-surface font-body text-body-md focus:border-navy-blue focus:ring-navy-blue">
+            <input id="email-input" name="email" type="email" value="{{ old('email') }}" required autocomplete="username" placeholder="admin@stih.ac.id" class="w-full px-3.5 py-2.5 rounded border border-outline-variant bg-surface-subtle text-on-surface font-body text-body-md focus:border-navy-blue focus:ring-navy-blue">
           </div>
 
           <div class="flex flex-col gap-1.5">
@@ -161,7 +165,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <a href="#lupa-sandi" class="font-body text-label-sm text-gold-text hover:underline" data-design-text-token="label-sm">Lupa kata sandi?</a>
             </div>
             <div class="relative">
-              <input id="password-input" type="password" required placeholder="Masukkan kata sandi" class="w-full pl-3.5 pr-11 py-2.5 rounded border border-outline-variant bg-surface-subtle text-on-surface font-body text-body-md focus:border-navy-blue focus:ring-navy-blue">
+              <input id="password-input" name="password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full pl-3.5 pr-11 py-2.5 rounded border border-outline-variant bg-surface-subtle text-on-surface font-body text-body-md focus:border-navy-blue focus:ring-navy-blue">
               <button id="toggle-password" type="button" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-navy-blue">
                 <span id="eye-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
               </button>
@@ -169,14 +173,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" class="rounded border-outline-variant text-navy-blue focus:ring-navy-blue">
+            <input type="checkbox" name="remember" value="1" class="rounded border-outline-variant text-navy-blue focus:ring-navy-blue">
             <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Ingat sesi pada perangkat ini</span>
           </label>
 
-          <a href="{{ route('admin.dashboard') }}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-navy-blue text-on-navy-blue font-body text-label-lg hover:bg-navy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change">
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-navy-blue text-on-navy-blue font-body text-label-lg hover:bg-navy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
             <span id="login-submit-label" data-design-text-token="label-lg">Masuk sebagai Admin</span>
-          </a>
+          </button>
         </form>
 
         <div class="pt-4 border-t border-outline-variant text-center">

@@ -494,6 +494,62 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
       </section>
+      <section class="bg-surface py-10 md:py-14">
+        <div class="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+          <div class="grid gap-8 lg:grid-cols-2">
+            <section aria-labelledby="latest-news-heading">
+              <h2 id="latest-news-heading" class="mb-4 font-headline text-headline-md text-navy-blue">Berita Terbaru</h2>
+              <div class="space-y-3">
+                @forelse ($latestNews as $item)
+                  <article class="rounded border border-outline-variant bg-surface-subtle p-4">
+                    <a href="{{ route('berita.show', $item->slug) }}" class="font-semibold text-navy-blue hover:underline">{{ $item->judul }}</a>
+                    <p class="mt-1 text-sm text-on-surface-variant">{{ $item->ringkasan }}</p>
+                  </article>
+                @empty
+                  <p class="text-on-surface-variant">Belum ada berita yang diterbitkan.</p>
+                @endforelse
+              </div>
+            </section>
+            <section aria-labelledby="latest-announcements-heading">
+              <h2 id="latest-announcements-heading" class="mb-4 font-headline text-headline-md text-navy-blue">Pengumuman Aktif</h2>
+              <div class="space-y-3">
+                @forelse ($latestAnnouncements as $item)
+                  <article class="rounded border border-outline-variant bg-surface-subtle p-4">
+                    <a href="{{ route('pengumuman.show', $item->slug) }}" class="font-semibold text-navy-blue hover:underline">{{ $item->judul }}</a>
+                    <p class="mt-1 text-sm text-on-surface-variant">{{ \Illuminate\Support\Str::limit($item->isi, 160) }}</p>
+                  </article>
+                @empty
+                  <p class="text-on-surface-variant">Belum ada pengumuman aktif.</p>
+                @endforelse
+              </div>
+            </section>
+          </div>
+          <div class="grid gap-8 lg:grid-cols-2">
+            <section aria-labelledby="home-legal-services-heading">
+              <h2 id="home-legal-services-heading" class="mb-4 font-headline text-headline-md text-navy-blue">Layanan Bantuan Hukum</h2>
+              @forelse ($featuredLegalServices as $item)
+                <article class="mb-3 rounded border border-outline-variant bg-surface-subtle p-4">
+                  <a href="{{ route('legal-service.show', $item->slug) }}" class="font-semibold text-navy-blue hover:underline">{{ $item->judul }}</a>
+                  <p class="mt-1 text-sm text-on-surface-variant">{{ $item->ringkasan }}</p>
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Informasi layanan akan segera tersedia.</p>
+              @endforelse
+            </section>
+            <section aria-labelledby="home-legal-articles-heading">
+              <h2 id="home-legal-articles-heading" class="mb-4 font-headline text-headline-md text-navy-blue">Artikel Hukum</h2>
+              @forelse ($featuredLegalArticles as $item)
+                <article class="mb-3 rounded border border-outline-variant bg-surface-subtle p-4">
+                  <a href="{{ route('legal-service.show', $item->slug) }}" class="font-semibold text-navy-blue hover:underline">{{ $item->judul }}</a>
+                  <p class="mt-1 text-sm text-on-surface-variant">{{ $item->ringkasan }}</p>
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Belum ada artikel hukum yang diterbitkan.</p>
+              @endforelse
+            </section>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Footer -->

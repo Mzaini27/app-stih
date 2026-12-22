@@ -21,6 +21,19 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Portal STIH
+
+The portal includes public academic, news, announcement, and legal-service pages, plus an authenticated admin/editor panel at `/admin/panel`. Admins manage all content and users; editors manage news, announcements, and legal services.
+
+For a local database, run:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan test
+```
+
+The seeder creates demo admin and editor accounts. Change their initial passwords before deploying the application.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.

@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DesignPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_all_design_pages_render_from_named_routes(): void
     {
         $pages = [
@@ -14,7 +17,6 @@ class DesignPagesTest extends TestCase
             'news' => 'berita-pengumuman',
             'legal-services' => 'layanan-bantuan-hukum',
             'login' => 'login-admin-editor',
-            'admin.dashboard' => 'panel-admin',
         ];
 
         foreach ($pages as $routeName => $view) {

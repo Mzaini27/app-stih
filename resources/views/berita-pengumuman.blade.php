@@ -264,6 +264,46 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
       </section>
+      <section class="bg-surface-subtle py-10 md:py-14">
+        <div class="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
+          <form method="get" action="{{ route('news') }}" class="flex flex-col gap-3 sm:flex-row">
+            <label for="news-search" class="sr-only">Cari berita atau pengumuman</label>
+            <input id="news-search" name="q" value="{{ $search }}" type="search" placeholder="Cari berita atau pengumuman..." class="min-w-0 flex-1 rounded border border-outline-variant bg-surface px-4 py-2">
+            <button class="rounded bg-navy-blue px-5 py-2 text-on-navy-blue">Cari</button>
+          </form>
+          <section aria-labelledby="database-news-heading">
+            <h2 id="database-news-heading" class="mb-5 font-headline text-headline-md text-navy-blue">Berita Kampus</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              @forelse ($beritas as $item)
+                <article class="rounded border border-outline-variant bg-surface p-5">
+                  <span class="text-xs uppercase tracking-wide text-gold-text">{{ $item->kategori }}</span>
+                  <h3 class="mt-1 font-semibold text-navy-blue"><a href="{{ route('berita.show', $item->slug) }}" class="hover:underline">{{ $item->judul }}</a></h3>
+                  <p class="mt-2 text-sm text-on-surface-variant">{{ $item->ringkasan }}</p>
+                  <time class="mt-3 block text-xs text-on-surface-variant">{{ $item->published_at->format('d F Y') }}</time>
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Tidak ada berita yang cocok.</p>
+              @endforelse
+            </div>
+            {{ $beritas->links() }}
+          </section>
+          <section id="pengumuman" aria-labelledby="database-announcements-heading">
+            <h2 id="database-announcements-heading" class="mb-5 font-headline text-headline-md text-navy-blue">Pengumuman Aktif</h2>
+            <div class="space-y-3">
+              @forelse ($pengumumans as $item)
+                <article class="rounded border border-outline-variant bg-surface p-5">
+                  <h3 class="font-semibold text-navy-blue"><a href="{{ route('pengumuman.show', $item->slug) }}" class="hover:underline">{{ $item->judul }}</a></h3>
+                  <p class="mt-2 text-sm text-on-surface-variant">{{ \Illuminate\Support\Str::limit($item->isi, 240) }}</p>
+                  @if ($item->tanggal_berlaku)<time class="mt-3 block text-xs text-on-surface-variant">Berlaku {{ $item->tanggal_berlaku->format('d F Y') }}</time>@endif
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Tidak ada pengumuman aktif yang cocok.</p>
+              @endforelse
+            </div>
+            {{ $pengumumans->links() }}
+          </section>
+        </div>
+      </section>
     </main>
 
     <!-- Footer (Identical Shell) -->

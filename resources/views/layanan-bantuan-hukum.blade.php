@@ -399,6 +399,53 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
       </section>
+      <section class="bg-surface-subtle py-10 md:py-14">
+        <div class="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
+          <form method="get" action="{{ route('legal-services') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label for="legal-type" class="font-medium text-navy-blue">Filter konten</label>
+            <select id="legal-type" name="tipe" class="rounded border border-outline-variant bg-surface px-4 py-2">
+              <option value="" @selected(!$selectedType)>Semua</option>
+              <option value="bantuan_hukum" @selected($selectedType === 'bantuan_hukum')>Bantuan Hukum</option>
+              <option value="artikel_hukum" @selected($selectedType === 'artikel_hukum')>Artikel Hukum</option>
+            </select>
+            <button class="rounded bg-navy-blue px-5 py-2 text-on-navy-blue">Terapkan</button>
+          </form>
+          @if ($selectedType !== 'artikel_hukum')
+          <section aria-labelledby="database-legal-services-heading">
+            <h2 id="database-legal-services-heading" class="mb-5 font-headline text-headline-md text-navy-blue">Layanan Bantuan Hukum</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              @forelse ($legalServices as $item)
+                <article class="rounded border border-outline-variant bg-surface p-5">
+                  <span class="text-xs uppercase tracking-wide text-gold-text">Bantuan Hukum</span>
+                  <h3 class="mt-1 font-semibold text-navy-blue"><a href="{{ route('legal-service.show', $item->slug) }}" class="hover:underline">{{ $item->judul }}</a></h3>
+                  <p class="mt-2 text-sm text-on-surface-variant">{{ $item->ringkasan }}</p>
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Belum ada layanan yang dipublikasikan.</p>
+              @endforelse
+            </div>
+            {{ $legalServices->links() }}
+          </section>
+          @endif
+          @if ($selectedType !== 'bantuan_hukum')
+          <section aria-labelledby="database-legal-articles-heading">
+            <h2 id="database-legal-articles-heading" class="mb-5 font-headline text-headline-md text-navy-blue">Artikel Hukum</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              @forelse ($legalArticles as $item)
+                <article class="rounded border border-outline-variant bg-surface p-5">
+                  <h3 class="font-semibold text-navy-blue"><a href="{{ route('legal-service.show', $item->slug) }}" class="hover:underline">{{ $item->judul }}</a></h3>
+                  <p class="mt-2 text-sm text-on-surface-variant">{{ $item->ringkasan }}</p>
+                  @if ($item->sumber_referensi)<p class="mt-3 whitespace-pre-line text-xs text-on-surface-variant">{{ \Illuminate\Support\Str::limit($item->sumber_referensi, 200) }}</p>@endif
+                </article>
+              @empty
+                <p class="text-on-surface-variant">Belum ada artikel hukum yang dipublikasikan.</p>
+              @endforelse
+            </div>
+            {{ $legalArticles->links() }}
+          </section>
+          @endif
+        </div>
+      </section>
     </main>
 
     <!-- Detail Modal -->

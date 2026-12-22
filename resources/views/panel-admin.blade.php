@@ -134,6 +134,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">campaign</span>
             <span>Pengumuman</span>
           </button>
+          @if (auth()->user()->role === 'admin')
           <button type="button" data-section="Program Studi" class="admin-nav-btn flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-lg text-left transition-colors" data-design-text-token="label-lg">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span>
             <span>Program Studi</span>
@@ -142,14 +143,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">apartment</span>
             <span>Fasilitas</span>
           </button>
+          @endif
           <button type="button" data-section="Layanan Bantuan Hukum" class="admin-nav-btn flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-lg text-left transition-colors" data-design-text-token="label-lg">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
             <span>Layanan Bantuan Hukum</span>
           </button>
+          @if (auth()->user()->role === 'admin')
           <button type="button" data-section="Manajemen Pengguna" class="admin-nav-btn flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-lg text-left transition-colors" data-design-text-token="label-lg">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
             <span>Manajemen Pengguna</span>
           </button>
+          @endif
         </nav>
       </div>
 
@@ -176,10 +180,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="flex items-center gap-3">
           <div class="text-right hidden sm:block">
-            <div class="font-body text-label-lg text-navy-blue" data-design-text-token="label-lg">Dr. Ratna Sari, M.H.</div>
-            <div class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Administrator Portal</div>
+            <div class="font-body text-label-lg text-navy-blue" data-design-text-token="label-lg">{{ auth()->user()->name }}</div>
+            <div class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">{{ ucfirst(auth()->user()->role) }} Portal</div>
           </div>
-          <div class="w-10 h-10 rounded-full bg-navy-blue text-on-navy-blue flex items-center justify-center font-headline text-title-md">RS</div>
+          <div class="w-10 h-10 rounded-full bg-navy-blue text-on-navy-blue flex items-center justify-center font-headline text-title-md">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+          <form method="post" action="{{ route('logout') }}">@csrf<button class="rounded border border-outline-variant px-3 py-2 text-sm text-navy-blue">Keluar</button></form>
         </div>
       </header>
 
@@ -189,10 +194,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="button" data-section="Dashboard" class="admin-nav-btn px-3 py-2 rounded bg-navy-hover text-gold-container font-body text-label-sm text-left" data-design-text-token="label-sm">Dashboard</button>
           <button type="button" data-section="Berita" class="admin-nav-btn px-3 py-2 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-sm text-left" data-design-text-token="label-sm">Berita</button>
           <button type="button" data-section="Pengumuman" class="admin-nav-btn px-3 py-2 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-sm text-left" data-design-text-token="label-sm">Pengumuman</button>
+          @if (auth()->user()->role === 'admin')
           <button type="button" data-section="Program Studi" class="admin-nav-btn px-3 py-2 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-sm text-left" data-design-text-token="label-sm">Program Studi</button>
           <button type="button" data-section="Fasilitas" class="admin-nav-btn px-3 py-2 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-sm text-left" data-design-text-token="label-sm">Fasilitas</button>
+          @endif
           <button type="button" data-section="Layanan Bantuan Hukum" class="admin-nav-btn px-3 py-2 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-sm text-left" data-design-text-token="label-sm">Bantuan Hukum</button>
+          @if (auth()->user()->role === 'admin')
           <button type="button" data-section="Manajemen Pengguna" class="admin-nav-btn px-3 py-2 rounded text-on-navy-blue hover:bg-navy-hover font-body text-label-sm text-left" data-design-text-token="label-sm">Pengguna</button>
+          @endif
           <a href="{{ route('home') }}" class="px-3 py-2 rounded text-gold-container hover:bg-navy-hover font-body text-label-sm text-left" data-design-text-token="label-sm">Ke Portal Publik</a>
         </nav>
       </div>
@@ -206,8 +215,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-body text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Total Berita &amp; Info</span>
               <span class="material-symbols-outlined text-title-lg text-navy-blue" aria-hidden="true">newspaper</span>
             </div>
-            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">142</div>
-            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">8 terbit bulan ini</span>
+            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">{{ $counts['beritas'] + $counts['pengumumans'] }}</div>
+            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">{{ $counts['beritas'] }} berita · {{ $counts['pengumumans'] }} pengumuman</span>
           </div>
 
           <div class="bg-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-2 h-full">
@@ -215,8 +224,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-body text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Layanan Hukum Aktif</span>
               <span class="material-symbols-outlined text-title-lg text-navy-blue" aria-hidden="true">gavel</span>
             </div>
-            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">18</div>
-            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">4 klinik konsultasi</span>
+            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">{{ $counts['legal_services'] }}</div>
+            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">Layanan &amp; artikel hukum</span>
           </div>
 
           <div class="bg-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-2 h-full">
@@ -224,8 +233,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-body text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Program Studi</span>
               <span class="material-symbols-outlined text-title-lg text-navy-blue" aria-hidden="true">school</span>
             </div>
-            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">4</div>
-            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">1.284 mahasiswa aktif</span>
+            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">{{ $counts['prodis'] }}</div>
+            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">{{ $counts['fasilitas'] }} fasilitas kampus</span>
           </div>
 
           <div class="bg-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-2 h-full">
@@ -233,8 +242,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="font-body text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Pengguna Portal</span>
               <span class="material-symbols-outlined text-title-lg text-navy-blue" aria-hidden="true">group</span>
             </div>
-            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">64</div>
-            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">Admin, Dosen &amp; Advokat</span>
+            <div class="font-headline text-headline-lg text-navy-blue tabular-nums" data-design-text-token="headline-lg">{{ $counts['users'] }}</div>
+            <span class="font-body text-label-sm text-gold-text" data-design-text-token="label-sm">Admin dan editor</span>
           </div>
         </section>
 
@@ -405,6 +414,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <button type="button" class="px-3 py-1.5 rounded border border-outline-variant text-on-surface-variant hover:bg-surface-subtle font-body text-label-sm" data-design-text-token="label-sm">Berikutnya</button>
               </div>
             </div>
+          </div>
+        </section>
+        <section aria-labelledby="admin-shortcuts-heading" class="flex flex-col gap-4">
+          <h2 id="admin-shortcuts-heading" class="font-headline text-headline-md text-navy-blue">Kelola Konten</h2>
+          <div class="flex flex-wrap gap-3">
+            <a href="{{ route('admin.beritas.index') }}" class="rounded bg-navy-blue px-4 py-2 text-on-navy-blue">Berita</a>
+            <a href="{{ route('admin.pengumumans.index') }}" class="rounded bg-navy-blue px-4 py-2 text-on-navy-blue">Pengumuman</a>
+            <a href="{{ route('admin.legal-services.index') }}" class="rounded bg-navy-blue px-4 py-2 text-on-navy-blue">Bantuan Hukum &amp; Artikel</a>
+            @if (auth()->user()->role === 'admin')
+              <a href="{{ route('admin.prodis.index') }}" class="rounded bg-navy-blue px-4 py-2 text-on-navy-blue">Program Studi</a>
+              <a href="{{ route('admin.fasilitas.index') }}" class="rounded bg-navy-blue px-4 py-2 text-on-navy-blue">Fasilitas</a>
+              <a href="{{ route('admin.users.index') }}" class="rounded bg-navy-blue px-4 py-2 text-on-navy-blue">Manajemen Pengguna</a>
+            @endif
           </div>
         </section>
       </main>
