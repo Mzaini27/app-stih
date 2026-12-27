@@ -9,11 +9,11 @@ use App\Models\LegalService;
 use App\Models\Pengumuman;
 use App\Models\Prodi;
 use App\Models\User;
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -85,9 +85,11 @@ abstract class ResourceController extends Controller
                 'title' => 'Layanan Bantuan Hukum & Artikel Hukum', 'model' => LegalService::class, 'slug_source' => 'judul', 'author' => true,
                 'fields' => [
                     $commonText('judul', 'Judul'),
-                    $select('tipe', 'Tipe', ['bantuan_hukum' => 'Bantuan Hukum', 'artikel_hukum' => 'Artikel Hukum']),
+                    $select('tipe', 'Tipe', ['bantuan_hukum' => 'Bantuan Hukum (Layanan)', 'artikel_hukum' => 'Artikel Hukum']),
                     $textarea('ringkasan', 'Ringkasan'),
                     $textarea('isi', 'Isi'),
+                    $commonText('jadwal_kontak', 'Jadwal / Kontak Layanan', 'nullable|string|max:255'),
+                    ['name' => 'gambar', 'label' => 'Gambar Sampul', 'type' => 'file', 'rules' => 'nullable|image|max:5120'],
                     $textarea('sumber_referensi', 'Sumber Referensi (sitasi dan URL)', 'nullable|string|max:10000'),
                     $select('status', 'Status Publikasi', ['draft' => 'Draft', 'published' => 'Published']),
                 ],
@@ -116,12 +118,24 @@ abstract class ResourceController extends Controller
         return $model::query();
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = $request->string('q')->trim()->value();
+        $primaryField = $this->config()['fields'][0]['name'];
+        $records = $this->query()
+            ->when($search !== '', function (Builder $builder) use ($primaryField, $search): void {
+                $needle = '%'.Str::lower($search).'%';
+                $builder->whereRaw("LOWER({$primaryField}) LIKE ?", [$needle]);
+            })
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.resources.index', [
             'resourceKey' => $this->resourceKey,
             'config' => $this->config(),
-            'records' => $this->query()->latest('id')->paginate(10),
+            'records' => $records,
+            'search' => $search,
         ]);
     }
 
@@ -203,7 +217,7 @@ abstract class ResourceController extends Controller
 
         foreach (['gambar'] as $imageField) {
             if ($record->getAttribute($imageField)) {
-                Storage::disk('public')->delete($record->getAttribute($imageField));
+                Media::delete($record->getAttribute($imageField));
             }
         }
         $record->delete();
@@ -250,9 +264,9 @@ abstract class ResourceController extends Controller
             }
 
             if ($record?->getAttribute($field['name'])) {
-                Storage::disk('public')->delete($record->getAttribute($field['name']));
+                Media::delete($record->getAttribute($field['name']));
             }
-            $data[$field['name']] = $request->file($field['name'])->storePublicly($this->resourceKey, 'public');
+            $data[$field['name']] = $request->file($field['name'])->storePublicly($this->resourceKey, Media::disk());
         }
 
         return $data;

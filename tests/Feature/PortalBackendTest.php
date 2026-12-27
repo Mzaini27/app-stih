@@ -187,4 +187,118 @@ class PortalBackendTest extends TestCase
             ->assertRedirect(route('login'))
             ->assertSessionHasErrors('email');
     }
+
+    public function test_legal_services_filter_schedule_and_slug_detail(): void
+    {
+        $editor = User::factory()->create(['role' => 'editor']);
+        $service = LegalService::create([
+            'judul' => 'Konsultasi Hukum Warga',
+            'slug' => 'konsultasi-hukum-warga',
+            'tipe' => 'bantuan_hukum',
+            'ringkasan' => 'Ringkasan konsultasi warga.',
+            'isi' => 'Isi lengkap konsultasi warga.',
+            'jadwal_kontak' => 'Senin 09.00 WIB • (021) 384-9211',
+            'status' => 'published',
+            'user_id' => $editor->id,
+        ]);
+        $article = LegalService::create([
+            'judul' => 'Panduan Bantuan Hukum Dasar',
+            'slug' => 'panduan-bantuan-hukum-dasar',
+            'tipe' => 'artikel_hukum',
+            'ringkasan' => 'Ringkasan artikel edukasi.',
+            'isi' => 'Isi artikel edukasi.',
+            'status' => 'published',
+            'user_id' => $editor->id,
+        ]);
+
+        $this->get(route('legal-services', ['tipe' => 'layanan']))
+            ->assertOk()
+            ->assertSee($service->judul)
+            ->assertSee('Senin 09.00 WIB')
+            ->assertDontSee($article->judul);
+
+        $this->get(route('legal-services', ['tipe' => 'artikel']))
+            ->assertOk()
+            ->assertSee($article->judul)
+            ->assertDontSee($service->judul);
+
+        $this->get(route('legal-service.show', $service->slug))
+            ->assertOk()
+            ->assertSee($service->judul)
+            ->assertSee('Senin 09.00 WIB');
+    }
+
+    public function test_news_search_is_case_insensitive_and_supports_kind_filter(): void
+    {
+        $editor = User::factory()->create(['role' => 'editor']);
+        Berita::create([
+            'judul' => 'Seminar Hukum Pidana Nasional',
+            'slug' => 'seminar-hukum-pidana-nasional',
+            'kategori' => 'Akademik',
+            'ringkasan' => 'Ringkasan seminar.',
+            'isi' => 'Isi seminar.',
+            'user_id' => $editor->id,
+            'published_at' => now(),
+        ]);
+
+        $this->get(route('news', ['q' => 'pidana', 'jenis' => 'berita']))
+            ->assertOk()
+            ->assertSee('Seminar Hukum Pidana Nasional');
+
+        $this->get(route('news', ['q' => 'pidana', 'jenis' => 'pengumuman']))
+            ->assertOk()
+            ->assertDontSee('Seminar Hukum Pidana Nasional');
+    }
+
+    public function test_guests_are_redirected_from_admin_routes(): void
+    {
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('admin.users.index'))->assertRedirect(route('login'));
+        $this->get(route('admin.legal-services.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_admin_can_create_legal_service_with_schedule_and_image_upload(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        config(['filesystems.media_disk' => 'public']);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('klinik.png', $png);
+        $this->post(route('admin.legal-services.store'), [
+            'judul' => 'Klinik Agraria Kampus',
+            'tipe' => 'bantuan_hukum',
+            'ringkasan' => 'Ringkasan klinik agraria.',
+            'isi' => 'Isi lengkap klinik agraria.',
+            'jadwal_kontak' => 'Rabu, 10.00 - 14.00 WIB',
+            'gambar' => $file,
+            'status' => 'published',
+        ])->assertRedirect(route('admin.legal-services.index'));
+
+        $item = LegalService::where('slug', 'klinik-agraria-kampus')->firstOrFail();
+        $this->assertSame('Rabu, 10.00 - 14.00 WIB', $item->jadwal_kontak);
+        $this->assertNotNull($item->gambar);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($item->gambar);
+    }
+
+    public function test_admin_dashboard_displays_real_counts_and_recent_records(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        Berita::create([
+            'judul' => 'Berita Dashboard Real',
+            'slug' => 'berita-dashboard-real',
+            'kategori' => 'Kampus',
+            'ringkasan' => 'Ringkasan.',
+            'isi' => 'Isi.',
+            'user_id' => $admin->id,
+            'published_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Berita Dashboard Real');
+    }
 }

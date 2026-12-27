@@ -14,6 +14,8 @@ class LegalService extends Model
         'tipe',
         'ringkasan',
         'isi',
+        'jadwal_kontak',
+        'gambar',
         'sumber_referensi',
         'status',
         'user_id',
